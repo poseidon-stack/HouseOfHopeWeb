@@ -1,0 +1,1219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House of Hope High School</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f2f5f9;
+            color: #222;
+        }
+        header {
+            background: #123b63;
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+        nav {
+            background: #1d527f;
+            padding: 14px;
+            text-align: center;
+        }
+        nav a {
+            color: white;
+            margin: 12px;
+            text-decoration: none;
+        }
+        main {
+            max-width: 950px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+        .panel {
+            background: white;
+            padding: 22px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        button {
+            background: #1769aa;
+            color: white;
+            border: 0;
+            padding: 10px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        input {
+            padding: 10px;
+            margin: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background: #e5edf5;
+        }
+        #status {
+            margin-top: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="appContent" style="display: none;">
+<header>
+    <h1>House of Hope High School</h1>
+    <button onclick="logoutUser()">Logout</button>
+    <p>Student Fee Management System</p>
+</header>
+
+<nav>
+    <a href="#home">Home</a>
+    <a href="#students">Students</a>
+    <a href="#fees">Fee Structure</a>
+    <a href="#payments">Payments</a>
+</nav>
+
+<main id="home">
+
+    <section class="panel">
+        <h2>Welcome to the Fee Management System</h2>
+        <p>Manage student records, fee structures and payment information.</p>
+        <button onclick="testConnection()">Test Database Connection</button>
+        <p id="status">Database connection not tested yet.</p>
+    </section>
+
+    <section class="panel">
+    <h2>Dashboard Overview</h2>
+
+    <p>Total Students: <strong id="totalStudents">Loading...</strong></p>
+    <p>Fee Structures: <strong id="totalFees">Loading...</strong></p>
+    <p>Payments Received: <strong id="totalPayments">Loading...</strong></p>
+    <p>Total Collected: Ksh <strong id="totalCollected">Loading...</strong></p>
+
+    <button onclick="loadDashboard()">Refresh Dashboard</button>
+</section>
+
+    <section class="panel" id="students">
+        <h2>Student Management</h2>
+        <p>View registered students from the school database.</p>
+        <input type="text" id="studentSearch" placeholder="Enter admission number or student name">
+
+<button onclick="searchStudent()">Search Student</button>
+<button onclick="loadStudents()">View Students</button>
+
+<button onclick="printStudentRecords()">Print Student Records</button>
+</button>
+
+        <div id="studentResults"></div>
+    </section>
+
+<div class="panel">
+    <h2>Register New Student</h2>
+
+    <input type="text" id="admission" placeholder="Admission Number">
+    <input type="text" id="fullname" placeholder="Full Name">
+    <input type="text" id="className" placeholder="Class (e.g. Form 1)">
+    <input type="text" id="stream" placeholder="Stream">
+    <input type="text" id="phone" placeholder="Phone Number">
+    <input type="text" id="year" placeholder="Academic Year">
+
+    <br><br>
+    <button onclick="registerStudent()">Register Student</button>
+
+    <p id="registerStatus"></p>
+</div>
+
+
+    
+<section class="panel" id="fees">
+    <h2>Fee Structure</h2>
+    <p>View fee structures stored in the database.</p>
+    <h3>Set Term Fees</h3>
+
+<select id="feeClass">
+    <option value="">Select Class</option>
+    <option value="Form 1">Form 1</option>
+    <option value="Form 2">Form 2</option>
+    <option value="Form 3">Form 3</option>
+    <option value="Form 4">Form 4</option>
+</select>
+
+<select id="feeTerm">
+    <option value="">Select Term</option>
+    <option value="Term 1">Term 1</option>
+    <option value="Term 2">Term 2</option>
+    <option value="Term 3">Term 3</option>
+</select>
+
+<input type="text" id="feeYear" placeholder="Academic Year">
+<input type="number" id="feeAmount" placeholder="Fee Amount">
+
+<br><br>
+
+<button onclick="saveTermFees()">Save Term Fees</button>
+
+<p id="feeStatus"></p>
+
+    <button onclick="loadFees()">View Fee Structure</button>
+    <button onclick="printFeeStructure()">Print Fee Structure</button>
+   
+
+    <div id="feeResults"></div>
+</section>
+
+
+    
+<section class="panel" id="payments">
+    <h2>Payment Management</h2>
+    <p>View student fee payment records.</p>
+
+    <button onclick="loadPayments()">View Payments</button>
+    <button onclick="printPaymentRecords()">Print Payment Records</button>
+    
+    <div id="paymentResults"></div>
+</section>
+
+<section class="panel" id="balances">
+    <h2>Student Fee Balances</h2>
+    <p>View students' fee payments and outstanding balances.</p>
+
+    <button onclick="loadFeeBalances()">View Fee Balances</button>
+    <button onclick="printFeeBalances()">Print Fee Balances</button>
+
+    <div id="balanceResults"></div>
+</section>
+
+<section class="panel" id="statements">
+    <h2>Individual Student Fee Statement</h2>
+
+    <input type="text" id="statementAdmission"
+           placeholder="Enter Admission Number">
+
+    <select id="statementTerm">
+        <option value="">Select Term</option>
+        <option value="Term 1">Term 1</option>
+        <option value="Term 2">Term 2</option>
+        <option value="Term 3">Term 3</option>
+    </select>
+
+    <input type="text" id="statementYear"
+           placeholder="Academic Year">
+
+    <br><br>
+
+    <button onclick="loadStudentStatement()">
+        View Fee Statement
+    </button>
+
+    <button onclick="printStudentStatement()">
+    Print Fee Statement
+</button>
+
+    <div id="statementResults"></div>
+</section>
+
+<section class="panel" id="outstanding">
+    <h2>Outstanding Fee Report</h2>
+
+    <p>View students with unpaid or partially paid fees.</p>
+
+    <button onclick="loadOutstandingFees()">
+        View Outstanding Fees
+    </button>
+
+    <button onclick="printOutstandingFees()">
+    Print Outstanding Fees
+</button>
+
+    <div id="outstandingResults"></div>
+</section>
+
+
+<section class="panel">
+    <h2>Record Student Payment</h2>
+    <div id="receiptResults"></div>
+
+    <button onclick="printPaymentReceipt()">
+    Print Payment Receipt
+</button>
+
+    <select id="paymentStudentId">
+    <option value="">Select Student</option>
+</select>
+
+    <input type="number" id="amountPaid" placeholder="Amount Paid">
+
+    <select id="paymentMethod">
+        <option value="">Select Payment Method</option>
+        <option value="Cash">Cash</option>
+        <option value="Bank Transfer">Bank Transfer</option>
+        <option value="M-Pesa">M-Pesa</option>
+    </select>
+
+    <select id="paymentTerm">
+    <option value="">Select Term</option>
+    <option value="Term 1">Term 1</option>
+    <option value="Term 2">Term 2</option>
+    <option value="Term 3">Term 3</option>
+</select>
+
+<input type="text" id="paymentYear" placeholder="Academic Year">
+
+    <input type="text" id="receiptNumber" placeholder="Receipt Number">
+
+    <br><br>
+
+    <button onclick="recordPayment()">Record Payment</button>
+
+    <p id="paymentStatus"></p>
+</section>
+
+
+
+</main>
+
+</div>
+
+<script>
+    const SUPABASE_URL = "https://xnubpxjmxkvoxsjbsdnb.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_wQWCoumBbhWBcXrCwcvkQw_oge4Pb8m";
+
+    const db = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+
+async function checkDashboardAccess() {
+    const { data, error } = await db.auth.getSession();
+
+    if (error || !data.session) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    document.getElementById("appContent").style.display = "block";
+
+    loadDashboard();
+    loadPaymentStudents();
+}
+
+
+
+async function logoutUser() {
+    await db.auth.signOut();
+    window.location.href = "login.html";
+}
+
+
+
+async function loginUser() {
+    const email = document.getElementById("loginEmail").value;
+    const password = document.getElementById("loginPassword").value;
+    const status = document.getElementById("loginStatus");
+
+    status.textContent = "Logging in...";
+
+    const { data, error } = await db.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        status.textContent = error.message;
+        return;
+    }
+
+    document.getElementById("loginPanel").style.display = "none";
+    document.getElementById("appContent").style.display = "block";
+
+    status.textContent = "";
+    loadDashboard();
+    loadPaymentStudents();
+}
+
+
+async function checkSession() {
+    const { data } = await db.auth.getSession();
+
+    if (data.session) {
+        document.getElementById("loginPanel").style.display = "none";
+        document.getElementById("appContent").style.display = "block";
+
+        loadDashboard();
+        loadPaymentStudents();
+    } else {
+        document.getElementById("loginPanel").style.display = "block";
+        document.getElementById("appContent").style.display = "none";
+    }
+}
+
+
+    async function testConnection() {
+        const status = document.getElementById("status");
+        status.textContent = "Connecting to database...";
+
+        const { data, error } = await db
+            .from("students")
+            .select("admission_number")
+            .limit(1);
+
+        if (error) {
+            status.textContent = "Connection error: " + error.message;
+        } else {
+            status.textContent = "Database connection successful!";
+        }
+    }
+
+    async function loadStudents() {
+        const results = document.getElementById("studentResults");
+        results.innerHTML = "Loading students...";
+
+        const { data, error } = await db
+            .from("students")
+            .select("admission_number, full_name, class_name, stream, phone_number, academic_year");
+
+        if (error) {
+            results.textContent = "Error loading students: " + error.message;
+            return;
+        }
+
+        if (data.length === 0) {
+            results.textContent = "No student records found.";
+            return;
+        }
+
+        let html = `
+            <table>
+                <tr>
+                    <th>Admission Number</th>
+                    <th>Full Name</th>
+                    <th>Class</th>
+                    <th>Stream</th>
+                    <th>Phone</th>
+                    <th>Academic Year</th>
+                </tr>
+        `;
+
+        data.forEach(student => {
+            html += `
+                <tr>
+                    <td>${student.admission_number ?? ""}</td>
+                    <td>${student.full_name ?? ""}</td>
+                    <td>${student.class_name ?? ""}</td>
+                    <td>${student.stream ?? ""}</td>
+                    <td>${student.phone_number ?? ""}</td>
+                    <td>${student.academic_year ?? ""}</td>
+                </tr>
+            `;
+        });
+
+        html += "</table>";
+        results.innerHTML = html;
+    }
+
+function printStudentRecords() {
+    const table = document.querySelector("#studentResults table");
+
+    if (!table) {
+        alert("Please click View Students first.");
+        return;
+    }
+
+    const printContent = document.getElementById("studentResults").innerHTML;
+    const originalContent = document.body.innerHTML;
+
+    document.body.innerHTML = `
+        <h2 style="text-align:center;">House of Hope High School</h2>
+        <h3 style="text-align:center;">Student Records</h3>
+        ${printContent}
+    `;
+
+    window.print();
+
+    document.body.innerHTML = originalContent;
+    location.reload();
+}
+
+
+async function searchStudent() {
+    const searchValue = document.getElementById("studentSearch").value.trim();
+    const results = document.getElementById("studentResults");
+
+    if (!searchValue) {
+        results.textContent = "Please enter a student name or admission number.";
+        return;
+    }
+
+    results.textContent = "Searching...";
+
+    const { data, error } = await db
+        .from("students")
+        .select("admission_number, full_name, class_name, stream, phone_number, academic_year")
+        .or(`admission_number.ilike.%${searchValue}%,full_name.ilike.%${searchValue}%`);
+
+    if (error) {
+        results.textContent = "Search error: " + error.message;
+        return;
+    }
+
+    if (data.length === 0) {
+        results.textContent = "No matching student found.";
+        return;
+    }
+
+    let html = `
+        <table>
+            <tr>
+                <th>Admission Number</th>
+                <th>Full Name</th>
+                <th>Class</th>
+                <th>Stream</th>
+                <th>Phone</th>
+                <th>Academic Year</th>
+            </tr>
+    `;
+
+    data.forEach(student => {
+        html += `
+            <tr>
+                <td>${student.admission_number ?? ""}</td>
+                <td>${student.full_name ?? ""}</td>
+                <td>${student.class_name ?? ""}</td>
+                <td>${student.stream ?? ""}</td>
+                <td>${student.phone_number ?? ""}</td>
+                <td>${student.academic_year ?? ""}</td>
+            </tr>
+        `;
+    });
+
+    results.innerHTML = html;
+}
+    
+
+
+async function registerStudent() {
+    const student = {
+        admission_number: document.getElementById("admission").value.trim(),
+        full_name: document.getElementById("fullname").value.trim(),
+        class_name: document.getElementById("className").value.trim(),
+        stream: document.getElementById("stream").value.trim(),
+        phone_number: document.getElementById("phone").value.trim(),
+        academic_year: document.getElementById("year").value.trim()
+    };
+
+    const status = document.getElementById("registerStatus");
+
+    if (Object.values(student).some(value => !value)) {
+        status.textContent = "Please fill in all fields.";
+        return;
+    }
+
+    status.textContent = "Registering student...";
+
+    const { error } = await db
+        .from("students")
+        .insert([student]);
+
+    if (error) {
+        status.textContent = "Registration failed: " + error.message;
+        return;
+    }
+
+    status.textContent = "Student registered successfully!";
+
+    document.querySelectorAll(
+        "#admission, #fullname, #className, #stream, #phone, #year"
+    ).forEach(field => field.value = "");
+
+    loadStudents();
+}
+
+
+async function loadFees() {
+    const results = document.getElementById("feeResults");
+
+    results.textContent = "Loading fee structures...";
+
+    const { data, error } = await db
+        .from("fee_structure")
+        .select("course, semester, academic_year, amount, created_at");
+
+    if (error) {
+        results.textContent = "Error: " + error.message;
+        return;
+    }
+
+    if (data.length === 0) {
+        results.textContent = "No fee structures found.";
+        return;
+    }
+
+    let html = `
+        <table>
+            <tr>
+                <th>Course</th>
+                <th>Semester</th>
+                <th>Academic Year</th>
+                <th>Amount</th>
+            </tr>
+    `;
+
+    data.forEach(fee => {
+        html += `
+            <tr>
+                <td>${fee.course ?? ""}</td>
+                <td>${fee.semester ?? ""}</td>
+                <td>${fee.academic_year ?? ""}</td>
+                <td>${fee.amount ?? ""}</td>
+            </tr>
+        `;
+    });
+
+    html += "</table>";
+    results.innerHTML = html;
+}
+
+function printFeeStructure() {
+    const table = document.querySelector("#feeResults table");
+
+    if (!table) {
+        alert("Please view the fee structure first.");
+        return;
+    }
+
+    const printContent = document.getElementById("feeResults").innerHTML;
+
+    const originalContent = document.body.innerHTML;
+
+    document.body.innerHTML = `
+        <h2 style="text-align:center;">House of Hope High School</h2>
+        <h3 style="text-align:center;">Fee Structure</h3>
+        ${printContent}
+    `;
+
+    window.print();
+
+    document.body.innerHTML = originalContent;
+    location.reload();
+}
+
+
+
+async function saveTermFees() {
+    const course = document.getElementById("feeClass").value;
+    const semester = document.getElementById("feeTerm").value;
+    const academic_year = document.getElementById("feeYear").value.trim();
+    const amount = Number(document.getElementById("feeAmount").value);
+
+    const status = document.getElementById("feeStatus");
+
+    if (!course || !semester || !academic_year || amount <= 0) {
+        status.textContent = "Please fill in all fields correctly.";
+        return;
+    }
+
+    status.textContent = "Saving fee structure...";
+
+    const { error } = await db
+        .from("fee_structure")
+        .insert([{
+            course: course,
+            semester: semester,
+            academic_year: academic_year,
+            amount: amount
+        }]);
+
+    if (error) {
+        status.textContent = "Error saving fees: " + error.message;
+        return;
+    }
+
+    status.textContent = "Term fees saved successfully!";
+
+    document.getElementById("feeClass").value = "";
+    document.getElementById("feeTerm").value = "";
+    document.getElementById("feeYear").value = "";
+    document.getElementById("feeAmount").value = "";
+
+    loadFees();
+    loadDashboard();
+}
+
+async function loadPayments() {
+    const results = document.getElementById("paymentResults");
+
+    results.textContent = "Loading payment records...";
+
+    const { data, error } = await db
+        .from("payments")
+        .select("payment_id, student_id, amount_paid, payment_method, receipt_number, created_at");
+
+    if (error) {
+        results.textContent = "Error loading payments: " + error.message;
+        return;
+    }
+
+    if (data.length === 0) {
+        results.textContent = "No payment records found.";
+        return;
+    }
+
+    let html = `
+        <table>
+            <tr>
+                <th>Payment ID</th>
+                <th>Student ID</th>
+                <th>Amount Paid</th>
+                <th>Payment Method</th>
+                <th>Receipt Number</th>
+                <th>Date</th>
+            </tr>
+    `;
+
+    data.forEach(payment => {
+        html += `
+            <tr>
+                <td>${payment.payment_id ?? ""}</td>
+                <td>${payment.student_id ?? ""}</td>
+                <td>${payment.amount_paid ?? ""}</td>
+                <td>${payment.payment_method ?? ""}</td>
+                <td>${payment.receipt_number ?? ""}</td>
+                <td>${payment.created_at ?? ""}</td>
+            </tr>
+        `;
+    });
+
+    html += "</table>";
+    results.innerHTML = html;
+}
+
+function printPaymentRecords() {
+    const table = document.querySelector("#paymentResults table");
+
+    if (!table) {
+        alert("Please view payment records first.");
+        return;
+    }
+
+    const printContent = document.getElementById("paymentResults").innerHTML;
+    const originalContent = document.body.innerHTML;
+
+    document.body.innerHTML = `
+        <h2 style="text-align:center;">House of Hope High School</h2>
+        <h3 style="text-align:center;">Payment Records</h3>
+        ${printContent}
+    `;
+
+    window.print();
+
+    document.body.innerHTML = originalContent;
+    location.reload();
+}
+
+
+async function loadStudentStatement() {
+    const admission = document.getElementById("statementAdmission").value.trim();
+    const term = document.getElementById("statementTerm").value;
+    const year = document.getElementById("statementYear").value.trim();
+    const results = document.getElementById("statementResults");
+
+    if (!admission || !term || !year) {
+        results.textContent = "Please enter admission number, term and academic year.";
+        return;
+    }
+
+    results.textContent = "Loading student statement...";
+
+    const { data: student, error: studentError } = await db
+        .from("students")
+        .select("student_id, admission_number, full_name, class_name")
+        .eq("admission_number", admission)
+        .maybeSingle();
+
+    if (studentError || !student) {
+        results.textContent = "Student not found.";
+        return;
+    }
+
+    const [feeResult, paymentResult] = await Promise.all([
+        db.from("fee_structure")
+            .select("amount")
+            .eq("course", student.class_name)
+            .eq("semester", term)
+            .eq("academic_year", year),
+
+        db.from("payments")
+            .select("amount_paid, payment_method, receipt_number, created_at")
+            .eq("student_id", student.student_id)
+            .eq("term", term)
+            .eq("academic_year", year)
+    ]);
+
+    if (feeResult.error || paymentResult.error) {
+        results.textContent = "Error loading fee statement.";
+        return;
+    }
+
+    if (feeResult.data.length === 0) {
+        results.textContent = "No fee structure found for this class and term.";
+        return;
+    }
+
+    const required = feeResult.data.reduce(
+        (sum, fee) => sum + Number(fee.amount || 0), 0
+    );
+
+    const paid = paymentResult.data.reduce(
+        (sum, payment) => sum + Number(payment.amount_paid || 0), 0
+    );
+
+    const balance = required - paid;
+
+    let html = `
+        <h3>House of Hope High School</h3>
+        <h3>Student Fee Statement</h3>
+        <p><strong>Admission Number:</strong> ${student.admission_number}</p>
+        <p><strong>Student Name:</strong> ${student.full_name}</p>
+        <p><strong>Class:</strong> ${student.class_name}</p>
+        <p><strong>Term:</strong> ${term}</p>
+        <p><strong>Academic Year:</strong> ${year}</p>
+
+        <table>
+            <tr><th>Description</th><th>Amount</th></tr>
+            <tr><td>Required Fees</td><td>Ksh ${required.toLocaleString("en-KE")}</td></tr>
+            <tr><td>Total Paid</td><td>Ksh ${paid.toLocaleString("en-KE")}</td></tr>
+            <tr><td>Outstanding Balance</td><td>Ksh ${balance.toLocaleString("en-KE")}</td></tr>
+        </table>
+
+        <h3>Payment History</h3>
+        <table>
+            <tr>
+                <th>Date</th>
+                <th>Receipt Number</th>
+                <th>Payment Method</th>
+                <th>Amount</th>
+            </tr>
+    `;
+
+    paymentResult.data.forEach(payment => {
+        html += `
+            <tr>
+                <td>${payment.created_at ?? ""}</td>
+                <td>${payment.receipt_number ?? ""}</td>
+                <td>${payment.payment_method ?? ""}</td>
+                <td>Ksh ${Number(payment.amount_paid).toLocaleString("en-KE")}</td>
+            </tr>
+        `;
+    });
+
+    html += "</table>";
+    results.innerHTML = html;
+}
+
+
+function printStudentStatement() {
+    const statement = document.getElementById("statementResults");
+
+    if (!statement.innerHTML.trim()) {
+        alert("Please view a student fee statement first.");
+        return;
+    }
+
+    const originalContent = document.body.innerHTML;
+
+    document.body.innerHTML = `
+        <div style="font-family:Arial; padding:20px;">
+            ${statement.innerHTML}
+        </div>
+    `;
+
+    window.print();
+
+    document.body.innerHTML = originalContent;
+    location.reload();
+}
+
+
+
+async function loadFeeBalances() {
+    const results = document.getElementById("balanceResults");
+
+    results.textContent = "Calculating student balances...";
+
+    const [students, fees, payments] = await Promise.all([
+        db.from("students").select("student_id, admission_number, full_name, class_name"),
+        db.from("fee_structure").select("course, semester, academic_year, amount"),
+        db.from("payments").select("student_id, amount_paid, term, academic_year")
+    ]);
+
+    if (students.error || fees.error || payments.error) {
+        results.textContent = "Error loading fee balances. Please check your database connection.";
+        return;
+    }
+
+    let html = `
+        <table>
+            <tr>
+                <th>Admission Number</th>
+                <th>Student Name</th>
+                <th>Class</th>
+                <th>Term</th>
+                <th>Required Fees</th>
+                <th>Paid</th>
+                <th>Balance</th>
+            </tr>
+    `;
+
+    let recordsFound = 0;
+
+    students.data.forEach(student => {
+        const studentFees = fees.data.filter(fee =>
+            fee.course === student.class_name
+        );
+
+        studentFees.forEach(fee => {
+            const paid = payments.data
+                .filter(payment =>
+                    Number(payment.student_id) === Number(student.student_id) &&
+                    payment.term === fee.semester &&
+                    payment.academic_year === fee.academic_year
+                )
+                .reduce((sum, payment) =>
+                    sum + Number(payment.amount_paid || 0), 0
+                );
+
+            const required = Number(fee.amount || 0);
+            const balance = required - paid;
+
+            html += `
+                <tr>
+                    <td>${student.admission_number ?? ""}</td>
+                    <td>${student.full_name ?? ""}</td>
+                    <td>${student.class_name ?? ""}</td>
+                    <td>${fee.semester} (${fee.academic_year})</td>
+                    <td>Ksh ${required.toLocaleString("en-KE")}</td>
+                    <td>Ksh ${paid.toLocaleString("en-KE")}</td>
+                    <td>Ksh ${balance.toLocaleString("en-KE")}</td>
+                </tr>
+            `;
+
+            recordsFound++;
+        });
+    });
+
+    html += "</table>";
+
+    results.innerHTML = recordsFound > 0
+        ? html
+        : "No matching student fee structures found.";
+}
+
+async function loadOutstandingFees() {
+    const results = document.getElementById("outstandingResults");
+
+    results.textContent = "Loading outstanding fees...";
+
+    const [students, fees, payments] = await Promise.all([
+        db.from("students").select("student_id, admission_number, full_name, class_name"),
+        db.from("fee_structure").select("course, semester, academic_year, amount"),
+        db.from("payments").select("student_id, amount_paid, term, academic_year")
+    ]);
+
+    if (students.error || fees.error || payments.error) {
+        results.textContent = "Error loading outstanding fees.";
+        return;
+    }
+
+    let html = `
+        <table>
+            <tr>
+                <th>Admission Number</th>
+                <th>Student Name</th>
+                <th>Class</th>
+                <th>Term</th>
+                <th>Required Fees</th>
+                <th>Paid</th>
+                <th>Balance</th>
+            </tr>
+    `;
+
+    let count = 0;
+
+    students.data.forEach(student => {
+        const studentFees = fees.data.filter(fee =>
+            fee.course === student.class_name
+        );
+
+        studentFees.forEach(fee => {
+            const paid = payments.data
+                .filter(payment =>
+                    Number(payment.student_id) === Number(student.student_id) &&
+                    payment.term === fee.semester &&
+                    payment.academic_year === fee.academic_year
+                )
+                .reduce((sum, payment) =>
+                    sum + Number(payment.amount_paid || 0), 0);
+
+            const required = Number(fee.amount || 0);
+            const balance = required - paid;
+
+            if (balance > 0) {
+                html += `
+                    <tr>
+                        <td>${student.admission_number}</td>
+                        <td>${student.full_name}</td>
+                        <td>${student.class_name}</td>
+                        <td>${fee.semester} (${fee.academic_year})</td>
+                        <td>Ksh ${required.toLocaleString("en-KE")}</td>
+                        <td>Ksh ${paid.toLocaleString("en-KE")}</td>
+                        <td>Ksh ${balance.toLocaleString("en-KE")}</td>
+                    </tr>
+                `;
+                count++;
+            }
+        });
+    });
+
+    html += "</table>";
+
+    results.innerHTML = count > 0
+        ? html
+        : "No outstanding fee balances found.";
+}
+
+function printOutstandingFees() {
+    const report = document.getElementById("outstandingResults");
+
+    if (!report.innerHTML.trim() || !report.querySelector("table")) {
+        alert("Please view the outstanding fee report first.");
+        return;
+    }
+
+    const originalContent = document.body.innerHTML;
+
+    document.body.innerHTML = `
+        <div style="font-family:Arial; padding:20px;">
+            <h2 style="text-align:center;">House of Hope High School</h2>
+            <h3 style="text-align:center;">Outstanding Fee Report</h3>
+            ${report.innerHTML}
+        </div>
+    `;
+
+    window.print();
+
+    document.body.innerHTML = originalContent;
+    location.reload();
+}
+
+
+function printFeeBalances() {
+    const table = document.querySelector("#balanceResults table");
+
+    if (!table) {
+        alert("Please view fee balances first.");
+        return;
+    }
+
+    const printContent = document.getElementById("balanceResults").innerHTML;
+    const originalContent = document.body.innerHTML;
+
+    document.body.innerHTML = `
+        <h2 style="text-align:center;">House of Hope High School</h2>
+        <h3 style="text-align:center;">Student Fee Balance Report</h3>
+        ${printContent}
+    `;
+
+    window.print();
+
+    document.body.innerHTML = originalContent;
+    location.reload();
+}
+
+
+
+
+async function loadDashboard() {
+    const [students, fees, payments] = await Promise.all([
+        db.from("students").select("admission_number"),
+        db.from("fee_structure").select("amount"),
+        db.from("payments").select("amount_paid")
+    ]);
+
+    if (students.error || fees.error || payments.error) {
+        document.getElementById("totalStudents").textContent = "Error";
+        document.getElementById("totalFees").textContent = "Error";
+        document.getElementById("totalPayments").textContent = "Error";
+        document.getElementById("totalCollected").textContent = "Error";
+        return;
+    }
+
+    const totalCollected = payments.data.reduce(
+        (sum, payment) => sum + Number(payment.amount_paid || 0), 0
+    );
+
+    document.getElementById("totalStudents").textContent = students.data.length;
+    document.getElementById("totalFees").textContent = fees.data.length;
+    document.getElementById("totalPayments").textContent = payments.data.length;
+    document.getElementById("totalCollected").textContent =
+        totalCollected.toLocaleString("en-KE");
+}
+
+
+async function loadPaymentStudents() {
+    const dropdown = document.getElementById("paymentStudentId");
+
+    const { data, error } = await db
+        .from("students")
+        .select("student_id, full_name")
+        .order("full_name");
+
+    if (error) {
+        console.log("Error loading students:", error.message);
+        return;
+    }
+
+    dropdown.innerHTML = '<option value="">Select Student</option>';
+
+    data.forEach(student => {
+        const option = document.createElement("option");
+        option.value = student.student_id;
+        option.textContent = student.full_name + " (ID: " + student.student_id + ")";
+        dropdown.appendChild(option);
+    });
+}
+
+
+async function recordPayment() {
+    const studentId = Number(document.getElementById("paymentStudentId").value);
+    const amountPaid = Number(document.getElementById("amountPaid").value);
+    const paymentMethod = document.getElementById("paymentMethod").value;
+    const paymentTerm = document.getElementById("paymentTerm").value;
+    const paymentYear = document.getElementById("paymentYear").value.trim();
+    const receiptNumber = document.getElementById("receiptNumber").value.trim();
+    const status = document.getElementById("paymentStatus");
+
+    if (!studentId || amountPaid <= 0 || !paymentMethod ||
+        !paymentTerm || !paymentYear || !receiptNumber) {
+        status.textContent = "Please fill in all fields correctly.";
+        return;
+    }
+
+    status.textContent = "Recording payment...";
+
+    const { error } = await db.from("payments").insert([{
+        student_id: studentId,
+        amount_paid: amountPaid,
+        payment_method: paymentMethod,
+        term: paymentTerm,
+        academic_year: paymentYear,
+        receipt_number: receiptNumber
+    }]);
+
+    if (error) {
+        status.textContent = "Payment failed: " + error.message;
+        return;
+    }
+
+    status.textContent = "Payment recorded successfully!";
+    await generatePaymentReceipt(
+    studentId,
+    amountPaid,
+    paymentMethod,
+    paymentTerm,
+    paymentYear,
+    receiptNumber
+);
+
+    document.getElementById("paymentStudentId").value = "";
+    document.getElementById("amountPaid").value = "";
+    document.getElementById("paymentMethod").value = "";
+    document.getElementById("paymentTerm").value = "";
+    document.getElementById("paymentYear").value = "";
+    document.getElementById("receiptNumber").value = "";
+
+    loadPayments();
+    loadDashboard();
+}
+
+async function generatePaymentReceipt(studentId, amountPaid, paymentMethod, paymentTerm, paymentYear, receiptNumber) {
+    const receipt = document.getElementById("receiptResults");
+
+    const { data: student, error } = await db
+        .from("students")
+        .select("admission_number, full_name, class_name")
+        .eq("student_id", studentId)
+        .single();
+
+    if (error || !student) {
+        receipt.textContent = "Payment was saved, but student receipt details could not be loaded.";
+        return;
+    }
+
+    receipt.innerHTML = `
+        <div style="border:1px solid #333; padding:20px; margin-top:20px; font-family:Arial;">
+            <h2 style="text-align:center;">House of Hope High School</h2>
+            <h3 style="text-align:center;">OFFICIAL PAYMENT RECEIPT</h3>
+            <hr>
+            <p><strong>Receipt Number:</strong> ${receiptNumber}</p>
+            <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+            <p><strong>Admission Number:</strong> ${student.admission_number}</p>
+            <p><strong>Student Name:</strong> ${student.full_name}</p>
+            <p><strong>Class:</strong> ${student.class_name}</p>
+            <p><strong>Term:</strong> ${paymentTerm}</p>
+            <p><strong>Academic Year:</strong> ${paymentYear}</p>
+            <p><strong>Amount Paid:</strong> Ksh ${amountPaid.toLocaleString("en-KE")}</p>
+            <p><strong>Payment Method:</strong> ${paymentMethod}</p>
+            <hr>
+            <p style="text-align:center;">Thank you for your payment.</p>
+        </div>
+    `;
+}
+
+function printPaymentReceipt() {
+    const receipt = document.getElementById("receiptResults");
+
+    if (!receipt.innerHTML.trim()) {
+        alert("Please record a payment first.");
+        return;
+    }
+
+    const originalContent = document.body.innerHTML;
+
+    document.body.innerHTML = `
+        <div style="font-family:Arial; padding:20px;">
+            ${receipt.innerHTML}
+        </div>
+    `;
+
+    window.print();
+
+    document.body.innerHTML = originalContent;
+    location.reload();
+}
+
+
+
+
+checkDashboardAccess();
+</script>
+
+</body>
+</html>
